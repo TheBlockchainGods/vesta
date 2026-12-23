@@ -1,4 +1,5 @@
-import { memo, isValidElement, type ReactNode } from "react";
+import { memo, isValidElement, useState, type ReactNode } from "react";
+import { shouldSend } from "../lib/enterKey.js";
 import { standalone } from "../config/mode";
 import { OutsideLink, PlainText } from "./OutsideLink";
 import ReactMarkdown from "react-markdown";
@@ -41,7 +42,17 @@ function extractCode(node: ReactNode): { text: string; className?: string } {
   };
 }
 
-export const MessageBubble = memo(function MessageBubble({ message, thought }: { message: ChatMessage; thought?: Thought }) {
+export const MessageBubble = memo(function MessageBubble({ message, thought, onEdit }: {
+  message: ChatMessage;
+  thought?: Thought;
+  onEdit?: (text: string) => boolean;
+}) {
+  const [draft, setDraft] = useState<string>();
+  const editing = draft !== undefined && !!onEdit;
+  function save() {
+    const text = draft?.trim();
+    if (text && onEdit?.(text)) setDraft(undefined);
+  }
   const isUser = message.role === "user";
   const answeredBy = message.servedModelId || message.modelId;
   const costLabel = isUser ? null : replyCostTag(message.costUsd, message.costUnknown);
@@ -53,6 +64,8 @@ export const MessageBubble = memo(function MessageBubble({ message, thought }: {
         {costLabel && (
           <span className="reply-cost" aria-label={`Estimated cost ${costLabel}`}>{costLabel}</span>
         )}
+        {onEdit && !editing && <button type="button" className="btn btn-ghost tiny"
+          onClick={() => setDraft(message.content)}>Edit</button>}
         {!isUser && message.content && (
           <CopyButton text={message.content} label="Copy reply" />
         )}
@@ -71,7 +84,20 @@ export const MessageBubble = memo(function MessageBubble({ message, thought }: {
       {message.fallbackFrom && <p className="reply-note">Your Venice plan does not include {message.fallbackFrom}. Auto used {answeredBy} instead.</p>}
       {message.refusalRetried && <p className="reply-note">Retried on {answeredBy} (uncensored fallback)</p>}
       {thought && <ReasoningPanel thought={thought} />}
-      {isUser ? (
+      {editing ? (
+        <form onSubmit={event => { event.preventDefault(); save(); }}>
+          <textarea className="text-input" aria-label="Edit your message" rows={3} autoFocus value={draft}
+            onChange={event => setDraft(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === "Escape") setDraft(undefined);
+              else if (shouldSend(event.nativeEvent)) { event.preventDefault(); save(); }
+            }} />
+          <div className="key-actions">
+            <button className="btn btn-primary" disabled={!draft.trim()}>Save and resend</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setDraft(undefined)}>Cancel</button>
+          </div>
+        </form>
+      ) : isUser ? (
         <div className="bubble-text plain"><PlainText text={message.content} /></div>
       ) : (
         <div className="bubble-text markdown">

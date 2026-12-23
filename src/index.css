@@ -2097,3 +2097,5 @@ html:has(.popup:modal) {
 .bubble .file-chips.sent { margin: 0 0 0.65rem; }
 .preference { display: flex; gap: 0.55rem; align-items: center; margin-top: 1.2rem; }
 .preference input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+
+.bubble form .text-input { display: block; width: 100%; margin-bottom: 0.5rem; resize: vertical; }

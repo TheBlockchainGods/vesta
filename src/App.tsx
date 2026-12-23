@@ -373,6 +373,33 @@ export default function App() {
     return true;
   }
 
+  // Sends the last question again, with another model or with new wording.
+  function resend(manualId: string | undefined, edited?: string) {
+    if (!activeChat || streaming) return false;
+    const shown = activeChat.messages;
+    let end = shown.length;
+    while (end > 0 && shown[end - 1].role === "assistant") end -= 1;
+    let history = shown.slice(0, end);
+    if (!history.length || history[history.length - 1].role !== "user") return false;
+    const last = edited === undefined ? history[history.length - 1] : { ...history[history.length - 1], content: edited };
+    history = [...history.slice(0, -1), last];
+    const plan = prepare(history.slice(0, -1), last.content, last.images?.length ?? 0, filesForMessage(last), manualId);
+    if (!plan) return false;
+    void retry({
+      ...plan,
+      shown: edited === undefined ? shown : history,
+      restore: edited === undefined ? undefined : shown,
+      history,
+      temperature: activeChat.temperature ?? 0.7,
+      maxTokens: activeChat.maxTokens ?? null,
+      models,
+      onMessages: setMessages,
+      onUsage: recordUsage,
+      onSettled: settle,
+    });
+    return true;
+  }
+
   const sendSavedDraft = useEffectEvent(() => sendMessage(draft.trim() || defaultPrompt(images.length, files.length), images, files));
   useEffect(() => {
     const pending = pendingDraft.current;
@@ -462,7 +489,8 @@ export default function App() {
               <BalanceBadge usd={balance.usd} diem={balance.diem} needsKey={standalone && !hasKey} />
               <CostBadge lastReplyUsd={null} chatUsd={0} allTimeUsd={allTimeUsd} hasReply={false} video={videoSpend} view="video" />
             </div>}
-          </nav>          <div id="chat-controls" className="controls-panel" data-collapsed={controlsCollapsed}
+          </nav>
+          <div id="chat-controls" className="controls-panel" data-collapsed={controlsCollapsed}
             aria-hidden={controlsCollapsed} inert={controlsCollapsed}>
           <div className="controls-inner">
           <div className="topbar-center">
@@ -563,29 +591,8 @@ export default function App() {
             empty={needsKey ? <GetStarted openSettings={onSettingsClick} openSafety={openSafety} /> : undefined}
             streaming={streaming}
             models={hasKey && ready ? models : []}
-            onRetry={(modelId) => {
-              if (!activeChat || streaming) return;
-              const shown = activeChat.messages;
-              let end = shown.length;
-              while (end > 0 && shown[end - 1].role === "assistant") end -= 1;
-              const history = shown.slice(0, end);
-              if (!history.length || history[history.length - 1].role !== "user") return;
-              const last = history[history.length - 1];
-              const plan = prepare(history.slice(0, -1), last.content, last.images?.length ?? 0,
-                filesForMessage(last), modelId);
-              if (!plan) return;
-              void retry({
-                ...plan,
-                shown,
-                history,
-                temperature: activeChat.temperature ?? 0.7,
-                maxTokens: activeChat.maxTokens ?? null,
-                models,
-                onMessages: setMessages,
-                onUsage: recordUsage,
-                onSettled: settle,
-              });
-            }}
+            onRetry={(modelId) => { resend(modelId); }}
+            onEdit={hasKey && ready ? text => resend(autoSelected ? undefined : activeChat?.model, text) : undefined}
           />
         </div>
 

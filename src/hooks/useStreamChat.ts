@@ -66,6 +66,8 @@ type Options = {
   onMessages: (messages: ChatMessage[]) => void;
   onUsage: (usage: ReplyUsage) => void;
   onSettled?: () => void;
+  /** Put back if no reply arrives, so an edit never loses the old exchange. */
+  restore?: ChatMessage[];
 };
 
 // Never attach this to ChatMessage. Chat messages are saved, exported and sent to Venice.
@@ -114,6 +116,7 @@ export function useStreamChat() {
     }
     let received = false;
     let outcome: Outcome = "ok";
+    let replied = true;
     let attempted = "";
     let fallback = false;
     let totalUsage: ReplyUsage | undefined;
@@ -186,13 +189,16 @@ export function useStreamChat() {
         trackError("chat", null, "plan_required");
         setError("Auto could not find another suitable model included in your Venice plan. Try a different model or change your settings.");
         options.onMessages(shown);
+        replied = false;
       } else if (!result.content) {
         outcome = "empty";
         if (!thought) options.onMessages(shown);
+        replied = false;
         setError("Venice did not return a final answer. Try again.");
       } else attempted = result.model || attempted;
     } catch (err) {
       if (!received) options.onMessages(shown);
+      replied = received;
       outcome = controller.signal.aborted || (err as Error).name === "AbortError" ? "stopped" : "error";
       if (outcome === "error") {
         trackError("chat", err, err instanceof PlanError ? "plan_required" : undefined);
@@ -201,6 +207,7 @@ export function useStreamChat() {
     } finally {
       reportReply(options, outcome, attempted, fallback);
       if (totalUsage) options.onUsage(totalUsage);
+      if (!replied && options.restore) options.onMessages(options.restore);
       publishThought(true);
       setStreaming(false);
       abortRef.current = null;

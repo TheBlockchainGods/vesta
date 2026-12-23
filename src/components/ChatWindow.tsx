@@ -13,6 +13,7 @@ export function ChatWindow({
   streaming,
   models,
   onRetry,
+  onEdit,
   onFollowUp,
 }: {
   thoughts: Record<string, Thought>;
@@ -22,10 +23,12 @@ export function ChatWindow({
   models: VeniceModel[];
   onFollowUp?: (text: string) => void;
   onRetry: (modelId: string) => void;
+  onEdit?: (text: string) => boolean;
 }) {
   const last = messages.at(-1);
   const suggestions = !streaming && onFollowUp && last?.role === "assistant" && last.completed
     ? followUps(last.content, !!last.sources?.length) : [];
+  const lastUser = [...messages].reverse().find(m => m.role === "user");
   const endRef = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
 
@@ -49,7 +52,8 @@ export function ChatWindow({
       follow.current = area.scrollHeight - area.scrollTop - area.clientHeight < 64;
     }}>
       {messages.map((m) => (
-        <MessageBubble key={m.id} message={m} thought={thoughts[m.id]} />
+        <MessageBubble key={m.id} message={m} thought={thoughts[m.id]}
+          onEdit={!streaming && m === lastUser ? onEdit : undefined} />
       ))}
       {!!suggestions.length && <div className="follow-ups" role="group" aria-label="Follow-up questions">
         {suggestions.map(text => <button type="button" className="btn btn-ghost" key={text}
