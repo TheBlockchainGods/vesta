@@ -12,6 +12,16 @@ Follow Josh: [X @TBG_JUST_G](https://x.com/TBG_JUST_G) | [LinkedIn](https://link
 
 Live app: [vesta.theblockchaingods.com](https://vesta.theblockchaingods.com)
 
+## What's new in v1.4.1
+
+Updated December 23, 2026.
+
+- Added Back up chats and Restore buttons under the chat search box (contributed by @JaeSwiftxyz in PR #3). Save all non-empty chats into one plain-text JSON file with no API key included, and restore missing chats without overwriting existing ones.
+- Cleaned up automated CI tests and Mac Cmd+Enter shortcut test checks (contributed by @JaeSwiftxyz in PR #2).
+- Switched desktop installer builds to macos-15-intel runners for more reliable Mac builds.
+
+Live now in the browser app at https://vesta.theblockchaingods.com and in the v1.4.1 Windows and Mac desktop release on GitHub Releases.
+
 ## What's new in v1.4.0
 
 Updated December 20, 2026.
@@ -76,7 +86,7 @@ Vesta saves your chats on your own device and shows an estimated cost for each r
 - Read replies as they come in, stop a reply, or copy Markdown (a plain text file with simple formatting) and code.
 - See estimated costs for the last reply, this chat and all time. Check your USD and DIEM (Venice's daily credit from staking) balances when Venice provides them.
 - Save **Instructions** as a preset. Set temperature and the reply limit in **Advanced**.
-- Search saved chats by title, instructions or text. Use **Save chat** to download a Markdown file.
+- Search saved chats by title, instructions or text. Use **Save chat** to download a Markdown file. Use **Back up chats** to download all non-empty chats into one plain-text JSON file without your API key, and **Restore** to add only missing chats without overwriting existing ones.
 - Open **Help** or use the info buttons if you get stuck.
 
 ## Who Vesta is for
@@ -239,7 +249,7 @@ How to turn them off:
 
 ### Your saved chats
 
-Run it yourself also keeps a plain text backup of chats, presets and all-time cost estimates in the project folder. Clearing browser storage alone can leave that backup. Save important chats before you clear site or app data. Your saved chat history stays only on your device.
+Run it yourself also keeps a plain text backup of chats, presets and all-time cost estimates in the project folder. Clearing browser storage alone can leave that backup. Before you clear site or app data, click **Back up chats** first. The backup file is plain text (not encrypted) and leaves out saved instruction presets and overall all-time spend totals. Your saved chat history stays only on your device.
 
 ### Official downloads and checking a build
 

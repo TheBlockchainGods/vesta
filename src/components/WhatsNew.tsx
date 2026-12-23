@@ -21,6 +21,7 @@ function markSeen() {
 }
 
 const items = [
+  { title: "Back up and restore chats", text: "Use Back up chats under the search box to save all non-empty chats into one plain-text JSON file (never includes your API key). Restore adds missing chats without overwriting existing ones. Contributed by @JaeSwiftxyz." },
   { title: "Starting frames", text: "In Video, make a starting frame from your prompt before you buy a video. Retry or discard it, then animate your video from the exact frame you keep." },
   { title: "Costs shown upfront", text: "The frame price shows on the button before you generate. The video quote lists what you already spent on frames and the combined total for the clip." },
   { title: "Your prompt is kept", text: "Enhance expands short ideas and polishes detailed scripts without removing details. If enhancement shortens or changes your prompt, Vesta keeps your original." },

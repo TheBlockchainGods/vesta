@@ -2,6 +2,8 @@
 
 Vesta is a free, open source chat app and Venice AI desktop app for your Venice API credits. It is an independent project and is not affiliated with Venice.ai.
 
+New in v1.4.1: Back up chats and Restore (contributed by @JaeSwiftxyz in PR #3) plus CI test fixes (PR #2).
+
 Choose the Windows x64 installer or the Mac disk image for Apple Silicon (aarch64) or Intel (x64). Windows has no publisher signature. Mac uses a local signature without Apple notarization.
 
 Read the [installation and checksum instructions](https://github.com/TheBlockchainGods/vesta#download-and-install) before opening a download. Compare its SHA-256 value with SHA256SUMS.txt.
